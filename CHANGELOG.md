@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-16)
+
+### Fixed
+- The free license covers both Cortex Drone and Cortex Drone Assets on servers you own or administer, including commercial servers. The GitHub download requires no Tebex claim.
+
 ## 1.1.0 (2026-12-16)
 
 ### Action required

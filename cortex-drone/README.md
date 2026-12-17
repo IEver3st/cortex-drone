@@ -264,8 +264,8 @@ Drone model by Grayson for GSD Mods.
 
 ## Download and support
 
-Grab the latest zip from [Releases](https://github.com/IEver3st/cortex-drone/releases/latest) and keep both folders, `cortex-drone` and `cortex-drone-assets`, under those names. The same script is also free on the [GSD store](https://gsdmods.com/scripts/cortex-drone?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-1-1), delivered through your Cfx.re portal. Questions and bug reports go to the [GSD Discord](https://discord.com/invite/gsdmods).
+Grab the latest zip from [Releases](https://github.com/IEver3st/cortex-drone/releases/latest) and keep both folders, `cortex-drone` and `cortex-drone-assets`, under those names. The GitHub download needs no Tebex checkout or Cfx.re entitlement. See the [GSD store](https://gsdmods.com/scripts/cortex-drone?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-1-1) for details. Questions and bug reports go to the [GSD Discord](https://discord.com/invite/gsdmods).
 
 ## License
 
-Free to use and modify on your own servers under the [Cortex Drone Free Use License](LICENSE). Readable source does not make it open source: do not redistribute or resell it; share the link instead.
+The [Cortex Drone Free Use License](LICENSE) covers both folders. You can run them on servers you own or administer, including commercial servers. See section 2 for permitted edits. Share the official download link. Do not resell or redistribute the files.

@@ -9,4 +9,4 @@ The models and vehicle data for Cortex Drone: the drone (`rcmavic`), its backpac
 
 It is a separate resource so that restarting `cortex-drone` never unloads the drone model or its vehicle data while a drone, pack or dock is in the world. Restart this resource only when no drone, pack or dock is out, and have players reconnect afterwards.
 
-Version 1.0.0. Licensed with Cortex Drone; see `LICENSE`.
+Version 1.1.0. Licensed with Cortex Drone; see `LICENSE`.

@@ -2,6 +2,11 @@
 
 All notable changes to cortex-drone-assets are listed here. Versions follow semantic versioning.
 
+## 1.1.0 (2026-12-16)
+
+### Fixed
+- The free license covers both Cortex Drone and Cortex Drone Assets on servers you own or administer, including commercial servers. The GitHub download requires no Tebex claim.
+
 ## 1.0.0
 
 First release.

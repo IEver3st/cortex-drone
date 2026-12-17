@@ -4,7 +4,7 @@ game 'gta5'
 name 'cortex-drone-assets'
 description 'Cortex Drone - the drone, its backpack and battery models, its vehicle metadata and handling, and the PolaWing Nest and Perch docks, kept apart so restarting cortex-drone never unloads a model in use'
 author 'GSDMODS/CORTEX'
-version '1.0.0'
+version '1.1.0'
 
 files { 'data/*.meta' }
 

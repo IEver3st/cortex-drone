@@ -6,7 +6,7 @@ use_experimental_fxv2_oal 'yes'
 name 'cortex-drone'
 author 'GSDMODS/CORTEX'
 description 'Deployable camera, police and FPV drones with a gimbal camera, signal, battery and return-to-home'
-version '1.1.0'
+version '1.2.0'
 
 dependencies { 'cortex-lib', 'cortex-drone-assets', '/onesync' }
 

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PolaWing Status Monitor</title>
+    <style>
+      :root {
+        --black: #000000;
+        --desk: #2c7a78;
+        --face: #d4d0c8;
+        --hi: #ffffff;
+        --lite: #ece9e2;
+        --shade: #808080;
+        --dark: #404040;
+        --ink: #000000;
+        --paper: #ffffff;
+        --pola: #5a2ca0;
+        --pola-2: #a98be0;
+        --idle: #7d7d7d;
+        --idle-2: #bcbcbc;
+        --warn: #ffd42a;
+        --err: #cf2a1f;
+        --folder: #f2c94c;
+        --folder-2: #c9992b;
+        --card-red: #cf2a1f;
+        --boot: #c8c8c8;
+        --osd: #ffffff;
+        --osd-edge: #000000;
+        --osd-rec: #ff2a1f;
+        --ui: Tahoma, 'MS Sans Serif', Verdana, Arial, sans-serif;
+        --plain: Arial, Helvetica, sans-serif;
+        --term: 'Lucida Console', 'Courier New', monospace;
+        --raise: inset -1px -1px var(--dark), inset 1px 1px var(--hi), inset -2px -2px var(--shade), inset 2px 2px var(--lite);
+        --sink: inset -1px -1px var(--hi), inset 1px 1px var(--shade), inset -2px -2px var(--lite), inset 2px 2px var(--dark);
+        --sink-thin: inset -1px -1px var(--hi), inset 1px 1px var(--shade);
+        --etch: inset 1px 1px var(--shade), inset -1px -1px var(--hi), inset 2px 2px var(--hi), inset -2px -2px var(--shade);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: clip;
+        background: var(--black);
+        user-select: none;
+      }
+      body { font: 13px/1.25 var(--ui); color: var(--ink); }
+      svg, canvas, img { display: block; flex: none; }
+
+      #root { position: relative; width: 100%; height: 100%; overflow: clip; }
+      #video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: var(--black);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      #video.live { opacity: 1; }
+      #osd {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        display: none;
+      }
+      #stage { position: absolute; left: 0; top: 0; width: 640px; height: 360px; overflow: clip; transform-origin: 0 0; }
+      #stamp {
+        position: absolute;
+        left: 14px;
+        top: 10px;
+        font: 14px var(--plain);
+        color: var(--osd);
+        text-shadow: 1px 1px 0 var(--osd-edge), -1px 0 0 var(--osd-edge), 0 -1px 0 var(--osd-edge);
+        display: none;
+      }
+      #root[data-view='live'] #osd,
+      #root[data-view='live'] #stamp { display: block; }
+      #root[data-view='live'] #desk,
+      #root[data-view='live'] #boot,
+      #root[data-boot='off'] #boot { display: none; }
+
+      #desk { position: absolute; inset: 0; background: var(--desk); }
+
+      .win { position: absolute; padding: 3px; background: var(--face); box-shadow: var(--raise); }
+      .tb {
+        height: 22px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0 3px 0 4px;
+        background: linear-gradient(90deg, var(--pola), var(--pola-2));
+        color: var(--hi);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .tb-name { flex: 1; min-width: 0; }
+      .tb-keys { display: flex; gap: 2px; }
+      .key {
+        width: 16px;
+        height: 14px;
+        display: grid;
+        place-items: center;
+        background: var(--face);
+        box-shadow: var(--raise);
+      }
+      .ink { fill: var(--ink); }
+      .ink-line { stroke: var(--ink); fill: none; }
+      .lite-fill { fill: var(--hi); }
+      .lite-line { stroke: var(--hi); fill: none; }
+      #root[data-modal='on'] #main .tb { background: linear-gradient(90deg, var(--idle), var(--idle-2)); }
+
+      #main { left: 3px; top: 3px; width: 544px; height: 326px; display: flex; flex-direction: column; }
+      .menu { height: 21px; display: flex; align-items: center; padding: 0 2px; }
+      .menu span { padding: 0 7px; }
+      .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 6px 10px 8px; }
+      .head { font-size: 24px; line-height: 29px; font-weight: 700; }
+      .sub { font-size: 14px; line-height: 18px; margin-bottom: 9px; }
+      .mid { display: flex; gap: 14px; }
+
+      .pic { position: relative; flex: none; width: 200px; height: 144px; padding: 2px; background: var(--paper); box-shadow: var(--sink); }
+      .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .pic svg { position: absolute; left: 7px; bottom: 7px; display: none; }
+      #root[data-view='down'] .pic img { filter: grayscale(1) brightness(0.72); }
+      #root[data-view='hover'] .pic-warn,
+      #root[data-view='down'] .pic-err { display: block; }
+
+      .rows {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: 78px minmax(0, 1fr);
+        align-content: center;
+        gap: 11px 8px;
+        font-size: 14px;
+        line-height: 18px;
+      }
+      .rows b { font-weight: 700; }
+      #root[data-modal='on'] .rows { visibility: hidden; }
+      .batt { margin-top: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+      .batt-name { width: 50px; }
+      .bar {
+        position: relative;
+        flex: none;
+        width: 381px;
+        height: 22px;
+        padding: 3px;
+        background: var(--paper);
+        box-shadow: var(--sink);
+        --blocks: 25;
+        --level: var(--pola);
+      }
+      .bar-fill {
+        width: calc(var(--blocks) * 15px);
+        height: 16px;
+        background: repeating-linear-gradient(90deg, var(--level) 0 13px, var(--paper) 13px 15px);
+      }
+      .bar-next {
+        position: absolute;
+        top: 3px;
+        left: calc(3px + var(--blocks) * 15px);
+        width: 13px;
+        height: 16px;
+        background: var(--level);
+        display: none;
+        animation: blink 1.2s steps(1) infinite;
+      }
+      #root[data-view='charging'] .bar-next { display: block; }
+      #root[data-low='on'] .bar { --level: var(--err); }
+      .batt-pct { flex: 1; text-align: right; font-size: 22px; line-height: 28px; font-weight: 700; }
+      .sb {
+        height: 22px;
+        margin-top: 2px;
+        padding: 0 6px;
+        font-size: 12px;
+        line-height: 22px;
+        white-space: nowrap;
+        box-shadow: var(--sink-thin);
+      }
+
+      .icons { position: absolute; left: 550px; top: 10px; width: 90px; display: grid; gap: 9px; justify-items: center; }
+      .icon { width: 86px; display: grid; justify-items: center; gap: 3px; color: var(--hi); font-size: 11px; line-height: 13px; text-align: center; }
+      .bin { fill: var(--idle-2); stroke: var(--dark); }
+      .bin-lid { fill: var(--shade); }
+      .sheet { fill: var(--paper); stroke: var(--dark); }
+      .pip { fill: var(--card-red); }
+      .folder { fill: var(--folder); stroke: var(--folder-2); }
+      .folder-tab { fill: var(--folder-2); }
+      .eval {
+        position: absolute;
+        right: 6px;
+        bottom: 34px;
+        color: var(--hi);
+        font-size: 11px;
+        line-height: 13px;
+        text-align: right;
+      }
+
+      .dlg { left: 217px; top: 106px; width: 324px; display: none; }
+      #root[data-view='linking'] #dlg-link,
+      #root[data-view='hover'] #dlg-hover,
+      #root[data-view='down'] #dlg-down { display: block; }
+      .dlg-body { display: flex; gap: 8px; padding: 12px 9px 4px; }
+      .dlg-copy { flex: 1; min-width: 0; font-size: 14px; line-height: 19px; overflow-wrap: anywhere; }
+      .dlg-head { font-size: 15px; line-height: 20px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; }
+      .dlg-keys {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        padding: 6px 9px 9px;
+        font-size: 14px;
+      }
+      .dlg-keys .opt { margin-right: auto; }
+      .btn {
+        min-width: 74px;
+        height: 24px;
+        padding: 0 10px;
+        display: grid;
+        place-items: center;
+        background: var(--face);
+        box-shadow: var(--raise);
+      }
+      .btn-main { box-shadow: var(--raise), 0 0 0 1px var(--ink); }
+      .warn-face { fill: var(--warn); stroke: var(--ink); stroke-linejoin: round; }
+      .err-face { fill: var(--err); stroke: var(--dark); }
+      .cross { stroke: var(--hi); stroke-width: 4; stroke-linecap: square; }
+      .mq { height: 20px; margin: 7px 0 2px; padding: 3px; overflow: hidden; background: var(--paper); box-shadow: var(--sink); }
+      .mq i {
+        display: block;
+        width: 46px;
+        height: 14px;
+        background: repeating-linear-gradient(90deg, var(--pola) 0 10px, var(--paper) 10px 12px);
+        animation: sweep 2.4s steps(26) infinite;
+      }
+      .opt { display: flex; align-items: center; gap: 6px; }
+      .tick { width: 13px; height: 13px; display: grid; place-items: center; background: var(--paper); box-shadow: var(--sink-thin); }
+      .causes { display: flex; gap: 12px; padding: 2px 9px 0 51px; font-size: 14px; line-height: 19px; }
+      .dial {
+        width: 12px;
+        height: 12px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--paper);
+        box-shadow: var(--sink-thin);
+      }
+      .dial-on::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
+
+      .taskbar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 3px 2px;
+        background: var(--face);
+        box-shadow: inset 0 1px var(--hi);
+      }
+      .start,
+      .task,
+      .tray { height: 23px; display: flex; align-items: center; gap: 5px; }
+      .start { padding: 0 7px 0 4px; font-weight: 700; box-shadow: var(--raise); }
+      .logo {
+        width: 16px;
+        height: 16px;
+        display: grid;
+        place-items: center;
+        background: var(--pola);
+        color: var(--hi);
+        font: 700 12px/1 var(--ui);
+      }
+      .task { width: 190px; padding: 0 7px; font-weight: 700; background: var(--lite); box-shadow: var(--sink); white-space: nowrap; }
+      .tray { margin-left: auto; padding: 0 9px 0 7px; font-size: 12px; box-shadow: var(--sink-thin); }
+
+      #boot {
+        position: absolute;
+        inset: 0;
+        padding: 18px 20px;
+        background: var(--black);
+        color: var(--boot);
+        font: 13px/20px var(--term);
+        white-space: pre;
+      }
+      #boot p { visibility: hidden; animation: wake 0.01s linear forwards; }
+      #boot p:nth-child(2) { animation-delay: 0.35s; }
+      #boot p:nth-child(3) { animation-delay: 0.75s; }
+      #boot p:nth-child(4) { animation-delay: 1.15s; }
+      #boot i { font-style: normal; animation: blink 0.5s steps(1) infinite; }
+
+      @keyframes blink { 50% { opacity: 0; } }
+      @keyframes sweep { from { transform: translateX(-46px); } to { transform: translateX(310px); } }
+      @keyframes wake { to { visibility: visible; } }
+      @media (prefers-reduced-motion: reduce) {
+        #video { transition: none; }
+        .bar-next, .mq i, #boot i { animation: none; }
+        #boot p { animation: none; visibility: visible; }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/monitor.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill.js">
+  </head>
+  <body>
+    <div id="root" data-view="ready" data-modal="off" data-low="off" data-boot="on">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="osd" aria-hidden="true" width="640" height="360"></canvas>
+      <div id="stage">
+        <div id="stamp">Unregistered PolaCam 2</div>
+
+        <div id="desk">
+          <div class="win" id="main">
+            <div class="tb">
+              <svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12">
+                <rect class="lite-fill" x="0" y="1" width="6" height="1.5" />
+                <rect class="lite-fill" x="10" y="1" width="6" height="1.5" />
+                <rect class="lite-fill" x="2" y="4" width="12" height="2" />
+                <rect class="lite-fill" x="5" y="3" width="6" height="5" />
+                <path class="lite-line" d="M5 8 L3 11 M11 8 L13 11" />
+              </svg>
+              <span class="tb-name" id="win-name">PolaWing Status Monitor 3 - Drone Tahoe</span>
+              <span class="tb-keys">
+                <span class="key"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><rect class="ink" x="1" y="6" width="5" height="2" /></svg></span>
+                <span class="key"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><path class="ink" d="M0 0h8v8H0zM1 2v5h6V2z" fill-rule="evenodd" /></svg></span>
+                <span class="key"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><path class="ink-line" stroke-width="1.6" d="M1 1l6 6M7 1L1 7" /></svg></span>
+              </span>
+            </div>
+            <div class="menu">
+              <span><u>F</u>ile</span><span><u>V</u>iew</span><span><u>D</u>rone</span><span><u>B</u>lame</span><span><u>H</u>elp</span>
+            </div>
+            <div class="pane">
+              <div class="head" id="head">Docked. Fully charged.</div>
+              <div class="sub" id="sub">Ready to launch. Overtime is not pre-approved.</div>
+              <div class="mid">
+                <div class="pic">
+                  <img src="./assets/drone-render.jpg" alt="" width="196" height="140" />
+                  <svg class="pic-warn" aria-hidden="true" width="28" height="28" viewBox="0 0 34 34">
+                    <path class="warn-face" stroke-width="2" d="M17 3l15 27H2z" />
+                    <rect class="ink" x="15.5" y="12" width="3" height="10" />
+                    <rect class="ink" x="15.5" y="24" width="3" height="3" />
+                  </svg>
+                  <svg class="pic-err" aria-hidden="true" width="28" height="28" viewBox="0 0 34 34">
+                    <circle class="err-face" cx="17" cy="17" r="14" />
+                    <path class="cross" d="M11 11l12 12M23 11L11 23" />
+                  </svg>
+                </div>
+                <div class="rows">
+                  <span>Roof pad</span><b id="row-pad">Drone latched</b>
+                  <span>Solar roof</span><b id="row-solar">Idle</b>
+                  <span>Pilot</span><b id="row-pilot">None signed in</b>
+                  <span>Warranty</span><b id="row-warranty">Expired in transit</b>
+                </div>
+              </div>
+              <div class="batt">
+                <span class="batt-name">Battery</span>
+                <div class="bar" id="bar"><div class="bar-fill"></div><div class="bar-next"></div></div>
+                <span class="batt-pct" id="pct">100%</span>
+              </div>
+            </div>
+            <div class="sb" id="ticker">This copy of PolaOS is not genuine. Neither is the warranty.</div>
+          </div>
+
+          <div class="icons">
+            <div class="icon">
+              <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+                <path class="sheet" d="M11 3l8 2-2 8-8-2zM17 6l7-1 1 8-7 1z" />
+                <path class="bin" d="M7 12h18l-2 17H9z" />
+                <rect class="bin-lid" x="6" y="10" width="20" height="3" />
+                <path class="ink-line" d="M12 16l1 10M16 16v10M20 16l-1 10" />
+              </svg>
+              <span>Recycle Bin</span>
+            </div>
+            <div class="icon">
+              <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+                <rect class="sheet" x="4" y="6" width="15" height="21" rx="2" transform="rotate(-10 11 16)" />
+                <rect class="sheet" x="13" y="5" width="15" height="21" rx="2" transform="rotate(8 20 15)" />
+                <path class="pip" d="M20.5 10l4 5.5-4 5.5-4-5.5z" />
+              </svg>
+              <span>Solitaire</span>
+            </div>
+            <div class="icon">
+              <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+                <path class="folder-tab" d="M3 7h10l3 3H3z" />
+                <rect class="folder" x="3" y="10" width="26" height="17" />
+              </svg>
+              <span>Bodycam<br />(0 items)</span>
+            </div>
+          </div>
+          <div class="eval">PolaOS 2000<br />Evaluation copy<br />Day 4,015 of 30</div>
+
+          <div class="win dlg" id="dlg-link">
+            <div class="tb">
+              <span class="tb-name">Connecting to drone</span>
+              <span class="key"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><path class="ink-line" stroke-width="1.6" d="M1 1l6 6M7 1L1 7" /></svg></span>
+            </div>
+            <div class="dlg-body">
+              <div class="dlg-copy">
+                <div id="link-who">Getting video from the pilot.</div>
+                <div id="link-step">Dialing the drone...</div>
+                <div class="mq"><i></i></div>
+              </div>
+            </div>
+            <div class="dlg-keys">
+              <span class="opt">
+                <span class="tick"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 9 9"><path class="ink-line" stroke-width="2" d="M1 4.5l2.5 2.5L8 1.5" /></svg></span>
+                Bill this delay to the taxpayer
+              </span>
+              <span class="btn btn-main">Cancel</span>
+            </div>
+          </div>
+
+          <div class="win dlg" id="dlg-hover">
+            <div class="tb">
+              <span class="tb-name">PolaWing Status Monitor</span>
+              <span class="key"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><path class="ink-line" stroke-width="1.6" d="M1 1l6 6M7 1L1 7" /></svg></span>
+            </div>
+            <div class="dlg-body">
+              <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
+                <path class="warn-face" stroke-width="2" d="M17 3l15 27H2z" />
+                <rect class="ink" x="15.5" y="12" width="3" height="10" />
+                <rect class="ink" x="15.5" y="24" width="3" height="3" />
+              </svg>
+              <div class="dlg-copy">
+                <div class="dlg-head">The drone is flying.<br />Nobody is flying it.</div>
+                <div id="hover-text">Hovering where it was left, at 100%.</div>
+              </div>
+            </div>
+            <div class="dlg-keys"><span class="btn btn-main">OK</span><span class="btn">Also OK</span></div>
+          </div>
+
+          <div class="win dlg" id="dlg-down">
+            <div class="tb">
+              <span class="tb-name">PolaWing has performed an illegal landing</span>
+              <span class="key"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><path class="ink-line" stroke-width="1.6" d="M1 1l6 6M7 1L1 7" /></svg></span>
+            </div>
+            <div class="dlg-body">
+              <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
+                <circle class="err-face" cx="17" cy="17" r="14" />
+                <path class="cross" d="M11 11l12 12M23 11L11 23" />
+              </svg>
+              <div class="dlg-copy">
+                <div class="dlg-head">It stopped responding. And flying.</div>
+                <div>Form 27-B was started for you. Cause:</div>
+              </div>
+            </div>
+            <div class="causes">
+              <span class="opt"><span class="dial dial-on"></span>Pilot error</span>
+              <span class="opt"><span class="dial"></span>Pilot error</span>
+              <span class="opt"><span class="dial"></span>Seagull</span>
+            </div>
+            <div class="dlg-keys"><span class="btn btn-main">Print 14 pages</span><span class="btn">Blame...</span></div>
+          </div>
+
+          <div class="taskbar">
+            <span class="start"><span class="logo">P</span>Start</span>
+            <span class="task">PolaWing Status Monitor 3</span>
+            <span class="tray" id="clock">12:00 PM</span>
+          </div>
+        </div>
+
+        <div id="boot"><p>PolaBIOS 1.04   (C) Pola Business Machines</p><p>Memory test: 64 MB OK (128 MB invoiced)</p><p>Looking for drone... found, probably</p><p>Starting PolaOS 2000 Municipal Edition <i>_</i></p></div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -2,13 +2,13 @@
 
 [![Cortex Drone](https://raw.githubusercontent.com/IEver3st/gsd-tebex-media/main/heroes/drone.jpg)](https://gsdmods.com/scripts/cortex-drone?utm_source=github&utm_medium=readme&utm_campaign=cortex-drone)
 
-**[Product page](https://gsdmods.com/scripts/cortex-drone?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-launch)** · [All GSD scripts](https://gsdmods.com/scripts?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-launch) · [Docs](https://gsdmods.com/docs?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-launch) · [Discord](https://discord.com/invite/gsdmods) · [Download](https://github.com/IEver3st/cortex-drone/releases/latest)
+**[Product page](https://gsdmods.com/scripts/cortex-drone?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-1-1)** · [All GSD scripts](https://gsdmods.com/scripts?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-1-1) · [Docs](https://gsdmods.com/docs?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-1-1) · [Discord](https://discord.com/invite/gsdmods) · [Download](https://github.com/IEver3st/cortex-drone/releases/latest)
 
 ## More from Cortex
 
 Cortex Drone is free and stays free.
 
-> **Running Cortex Drone on a police or RP server?** Complete the patrol stack with [**Cortex LEO Kit**](https://gsdmods.com/scripts/cortex-leo-kit?utm_source=github&utm_medium=social&utm_campaign=cortex-drone&utm_content=leo-hook) — `MDT`, `PolCam`, `Arges`, `Radar`, `SceneKit`, `Radio`, `Caseboard`, `Whiteboard`, `Binoculars`, `Flashlight` (plus our upcoming 3D Bumper Grappler) in one lifetime purchase on the same free library.
+> **Running Cortex Drone on a police or RP server?** Complete the patrol stack with [**Cortex LEO Kit**](https://gsdmods.com/scripts/cortex-leo-kit?utm_source=github&utm_medium=social&utm_campaign=cortex-drone&utm_content=leo-hook) — `MDT`, `PolCam`, `Arges`, `Radar`, `SceneKit`, `Radio`, `Caseboard`, `Whiteboard`, `Binoculars`, `Flashlight` in one lifetime purchase on the same free library.
 
 ### Standout Paid Scripts
 
@@ -24,9 +24,9 @@ Cortex Drone is free and stays free.
 ### Save with Bundles (One-Time or All-Access)
 
 - [**Cortex LEO Kit**](https://gsdmods.com/scripts/cortex-leo-kit?utm_source=github&utm_medium=social&utm_campaign=cortex-drone&utm_content=bundle-leo) — Complete unified police stack in one lifetime purchase.
-- [**Cortex Complete**](https://gsdmods.com/scripts/cortex-complete?utm_source=github&utm_medium=social&utm_campaign=cortex-drone&utm_content=bundle-complete) — 21-script Season 1 lifetime collection, zero subscription.
+- [**Cortex Complete**](https://gsdmods.com/scripts/cortex-complete?utm_source=github&utm_medium=social&utm_campaign=cortex-drone&utm_content=bundle-complete) — Season 1 lifetime collection, zero subscription.
 - [**Cortex Interface Kit**](https://gsdmods.com/scripts/cortex-interface-kit?utm_source=github&utm_medium=social&utm_campaign=cortex-drone&utm_content=bundle-interface) — HUD, Chat, Spawn, Multicharacter & Loading Screen in one design.
-- [**Cortex All-Access**](https://gsdmods.com/scripts/cortex-all-access?utm_source=github&utm_medium=social&utm_campaign=cortex-drone&utm_content=bundle-all-access) — Every current paid script + every new release on day one (monthly or annual).
+- [**Cortex All-Access**](https://gsdmods.com/scripts/cortex-all-access?utm_source=github&utm_medium=social&utm_campaign=cortex-drone&utm_content=bundle-all-access) — Every current paid script + every new release on day one.
 
 ### Support, Updates & Seasonal Sales
 
@@ -60,19 +60,29 @@ Deployable drones for FiveM, built on a folding camera quadcopter model. Toss it
 - A pilot HUD that tells you what you need: the street and area under the drone, how long the flight home takes (it turns sand, then red, when the battery would run short), the gap to whatever is ahead along your flight path when it gets close, the rangefinder distance, and a crosshair only while the taser is ready
 - Target lock that needs line of sight and lets go when the target disappears
 - The drone can be shot down or crashed, picked up when it lands, and seized by police
+- Drone carrier vehicles (`Config.carriers`): launch a drone from a vehicle's roof pad, reconnect to it, and land it back onto an animated roof dock with solar recharging, respawn/launch cooldowns, and a live rear command monitor feed (`Config.feed`). Pre-configured for the GSD Drone Tahoe (`GSD25DroneTahoe`, vehicle sold separately) and customizable for your own vehicles
 - Standalone or Qbox (qb-core and ox_inventory supported), English plus every locale in `locales/`
 
 ## Requirements
 
 - OneSync
-- `cortex-lib` started before this resource
+- `cortex-lib` 4.6.0 or newer (free), started before this resource
+- `cortex-drone-assets` (included in the download), started before `cortex-drone`
 - Optional: `qbx_core` or `qb-core`, `ox_inventory`, `oxmysql` (plate owner lookup on Qbox)
 
 ## Install
 
-1. Put `cortex-drone` in your resources and add `ensure cortex-drone` after `ensure cortex-lib` (and after your framework and inventory).
+1. Put both folders from the download, `cortex-drone-assets` and `cortex-drone`, in your resources. Start `cortex-lib` (4.6.0+) first, then `cortex-drone-assets`, then `cortex-drone`, after your framework and inventory:
+
+   ```cfg
+   ensure cortex-lib
+   ensure cortex-drone-assets
+   ensure cortex-drone
+   ```
+
+   If you leave out the assets line, `cortex-drone` starts `cortex-drone-assets` itself, but ensuring it explicitly in the order above is recommended.
 2. Add the items to your inventory (below).
-3. Restart the server. The drone model, handling and metadata stream from the resource.
+3. Restart the server. The drone model, handling and metadata stream from `cortex-drone-assets`, so restarting `cortex-drone` on a live server never unloads them. Leave `cortex-drone-assets` running: restarting it while a drone is out crashes the players near it.
 
 ### Items
 
@@ -116,6 +126,7 @@ While flying (raw controls inside the pilot mode, overridable in `Config.control
 | Payload (taser, or hold to arm and press to detonate) | Right mouse | Y |
 | Chase view | V | Back |
 | Return home / cancel | Z | D-pad left |
+| Land on the roof dock (hold, when the LAND prompt is on the dock) | E | D-pad left |
 | Leave the controls | Backspace | B |
 | Acro mode on / off (types with `acro = true`) | X | LB |
 | Cinematic mode on / off (types with `features.cinematic`) | H | L3 |
@@ -183,7 +194,7 @@ Everything lives in `config.lua`; a bad value prints one line naming the key and
 | `Config.types.<type>` | One drone type: `label`, `item`, `colours` (primary, secondary paint), `access` (`false` or `{ jobs = { police = 0 }, duty = true }`), `range` (m), `maxAltitude` (m above ground), `batterySeconds` (flight time at normal draw), `zoomMax`, `health`, `features` (`night`, `thermal`, `spotlight`, `track`, `follow`, `lookup`, `cinematic`), `payload` (`false`, a taser `{ kind, count, cooldown, range }` or an explosive `{ kind, armSeconds, impactSpeed, explosion, scale }`), `speeds` per mode (`horizontal`, `vertical` m/s, `yaw` deg/s, `accel` m/s², `tilt` deg), `ignoreNoFly`, `sensing` (obstacle braking), `acro` (allows Acro mode; on for all three types) |
 | `Config.battery` | `rechargeMinutes` (a standard battery from empty to full while packed away), `minimumToLaunch`, `returnAt` (automatic return home, %), `drain` multipliers (flight modes, plus `spotlight`, `thermal`, `night` and `track` added on top while each is in use, also on a landed drone you are piloting), `taserShot` (% per taser shot), `packs` (battery items: `{ item = { capacity = 1.0 } }`; capacity multiplies the type's `batterySeconds` and the recharge time, so the default `drone_battery_hc` at 1.75 flies 75% longer and recharges 75% slower; `{}` for none) |
 | `Config.signal` | `fadeStart` (fraction of range where the link starts to fade; the sand end of the HUD's range tether), `obstructionPenalty`, `lostGraceSeconds`, `onLost` (`'return'`, `'hover'` or `'land'`) |
-| `Config.flight` | `launchHeight` (m above ground the drone appears at), `takeoffHeight`, `crashSpeed` (impact m/s that downs the drone), `landingSpeed`, `returnAltitude`, `returnSpeed`, `leave` (`'hover'`, `'land'` or `'return'` when the pilot lets go mid-air without a lock, or when a lock kept after leaving ends), `pilotHitDropsLink` |
+| `Config.flight` | `launchHeight` (m above ground the drone appears at), `takeoffHeight`, `crashSpeed` (impact m/s that downs the drone), `landingSpeed`, `returnAltitude`, `returnSpeed`, `dockPromptRange`, `dockHoldSeconds`, `leave` (`'hover'`, `'land'` or `'return'` when the pilot lets go mid-air without a lock, or when a lock kept after leaving ends), `pilotHitDropsLink`, `deployCooldownSeconds` (optional per-player cooldown after a handheld flight ends) |
 | `Config.launch` | Launch toss: `enabled` (false keeps the plain hover-ahead launch), `anim` (`{ dict, name, flag }` the pilot plays; flag 48 keeps it upper-body so the clip cannot turn the pilot), `grab` and `release` (clip phases 0-1 when the drone appears in the hand and when it is let go), `hold` (`bone`, `forward`, `up` in metres from that bone), `lift` (minimum upward m/s at release), `push` (minimum outward m/s at release), `maxSpeed` (cap on the throw speed), `clearance` (m between the blade tips and the nearest part of the pilot's arms, hands, head or chest before the rotors start; they start straight at hover speed and stop again if it comes back within reach during the throw; if it never gets clear it drops with the rotors still), `watch` (seconds the third-person view stays on the throw before the drone camera) |
 | `Config.camera` | Gimbal `offset` on the model, `chase` distance and height, `fov`, `gimbalMin`, `gimbalMax` |
 | `Config.spotlight` | Beam `distance`, `brightness`, `hardness`, `radius`, `falloff`, `colour`; `onAtLaunch`; `traverse` (`min`, `max` pitch in degrees the light can point); `slew` (deg/s) |
@@ -201,6 +212,8 @@ Everything lives in `config.lua`; a bad value prints one line naming the key and
 | `Config.keys.pickup` | Default pickup key |
 | `Config.controls` | Control IDs per device for every pilot action |
 | `Config.audit` | Which events reach the console and the webhook |
+| `Config.carriers` | Vehicle drone carriers: roof pad coordinates, animated roof dock (`dock`), solar recharge rate, respawn and launch cooldowns, and rear command monitor screen coordinates (`GSD25DroneTahoe` pre-configured; vehicle not included) |
+| `Config.feed` | Live rear command monitor feed resolution, fps, bitrate, viewer cap and ICE servers |
 
 ## Staff commands
 
@@ -251,7 +264,7 @@ Drone model by Grayson for GSD Mods.
 
 ## Download and support
 
-Grab the latest zip from [Releases](https://github.com/IEver3st/cortex-drone/releases/latest) and keep the folder named `cortex-drone`. The same script is also free on the [GSD store](https://gsdmods.com/scripts/cortex-drone?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-launch), delivered through your Cfx.re portal. Questions and bug reports go to the [GSD Discord](https://discord.com/invite/gsdmods).
+Grab the latest zip from [Releases](https://github.com/IEver3st/cortex-drone/releases/latest) and keep both folders, `cortex-drone` and `cortex-drone-assets`, under those names. The same script is also free on the [GSD store](https://gsdmods.com/scripts/cortex-drone?utm_source=github&utm_medium=social&utm_campaign=cortex-drone-1-1), delivered through your Cfx.re portal. Questions and bug reports go to the [GSD Discord](https://discord.com/invite/gsdmods).
 
 ## License
 

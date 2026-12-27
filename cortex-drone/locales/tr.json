@@ -6,6 +6,8 @@
   "notify.denied": "Bu dronu uçurma yetkin yok.",
   "notify.inventory": "Envanterin henüz hazır değil. Biraz sonra tekrar dene.",
   "notify.noItem": "Envanterinde drone olmalı.",
+  "notify.needItem": "Envanterinde {item} olmalı.",
+  "notify.unregisteredItem": "{item} eşyası bu sunucuda tanımlı değil.",
   "notify.batteryLow": "Kalkış için batarya çok düşük. {level}% üzerine şarj et ya da yedek batarya tak.",
   "notify.spawnFailed": "Drone gelmedi. Tekrar dene.",
   "notify.tooFar": "Dronun menzil dışında. Yeniden bağlanmak için yaklaş.",

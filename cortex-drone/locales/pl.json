@@ -6,6 +6,8 @@
   "notify.denied": "Nie masz uprawnień do sterowania tym dronem.",
   "notify.inventory": "Twój ekwipunek nie jest jeszcze gotowy. Spróbuj za chwilę.",
   "notify.noItem": "Potrzebujesz drona w ekwipunku.",
+  "notify.needItem": "Potrzebujesz {item} w ekwipunku.",
+  "notify.unregisteredItem": "Przedmiot {item} nie jest skonfigurowany na tym serwerze.",
   "notify.batteryLow": "Bateria za słaba, by wystartować. Naładuj ją powyżej {level}% albo włóż zapasową.",
   "notify.spawnFailed": "Dron nie dotarł. Spróbuj ponownie.",
   "notify.tooFar": "Twój dron jest poza zasięgiem. Podejdź bliżej, aby połączyć się ponownie.",

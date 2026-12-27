@@ -213,7 +213,7 @@ AddStateBagChangeHandler('cxDronePilot', nil, function(bagName, _, value)
     if not was and next(pilots) then watchTablets() end
 end)
 
-AddEventHandler('onClientResourceStop', function(name)
+AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
     litGen = litGen + 1
     for id in pairs(tablets) do removeTablet(id) end

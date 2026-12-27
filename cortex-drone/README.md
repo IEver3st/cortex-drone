@@ -86,19 +86,31 @@ Deployable drones for FiveM, built on a folding camera quadcopter model. Toss it
 
 ### Items
 
-ox_inventory (`ox_inventory/data/items.lua`):
+When using `ox_inventory` (with or without Qbox), add any missing entries below inside the `return { ... }` table of `ox_inventory/data/items.lua` without duplicating existing keys. Keep any custom item names matching `config.lua`. Restart the server after installation.
 
 ```lua
 ['drone'] = { label = 'Camera drone', weight = 900, stack = false, consume = 0, server = { export = 'cortex-drone.useItem' } },
-['drone_police'] = { label = 'Police drone', weight = 1100, stack = false, consume = 0, server = { export = 'cortex-drone.useItem' } },
-['drone_fpv'] = { label = 'FPV drone', weight = 800, stack = false, consume = 0, server = { export = 'cortex-drone.useItem' } },
+['drone_police'] = { label = 'Police drone', weight = 1100, stack = false, consume = 0, client = { image = 'drone.png' }, server = { export = 'cortex-drone.useItem' } },
+['drone_fpv'] = { label = 'FPV drone', weight = 800, stack = false, consume = 0, client = { image = 'drone.png' }, server = { export = 'cortex-drone.useItem' } },
 ['drone_battery'] = { label = 'Drone battery', weight = 300, stack = true, consume = 0, server = { export = 'cortex-drone.useItem' } },
 ['drone_battery_hc'] = { label = 'High-capacity drone battery', weight = 450, stack = true, consume = 0, server = { export = 'cortex-drone.useItem' } },
 ```
 
-Inventory icons for the drone and both batteries are in `images/` (`drone.png`, `drone_battery.png`, `drone_battery_hc.png`); copy them into your inventory's image folder (`ox_inventory/web/images`).
+For QBCore's own inventory, copy only the entries inside `return { }` from `install/qb_items.lua` into `qb-core/shared/items.lua` (never overwrite the file), then restart the whole server.
 
-With Qbox or qb-core the items are made usable automatically; you only need them to exist in your item list. Without any inventory, `Config.requireItem = 'auto'` lets players use `/drone`, `/drone police` and `/drone fpv`.
+Inventory icons for the drone and both batteries are in `images/` (`drone.png`, `drone_battery.png`, `drone_battery_hc.png`); copy them into your inventory's image folder (`ox_inventory/web/images` or `qb-inventory/html/images`).
+
+`cortex-drone` does not auto-install inventory items. Once registered, grant them with in-game admin commands, then use the item or run its flight command.
+
+| Admin give command | Flight command |
+| --- | --- |
+| `/giveitem <server ID> drone 1` | `/drone` |
+| `/giveitem <server ID> drone_police 1` | `/drone police` |
+| `/giveitem <server ID> drone_fpv 1` | `/drone fpv` |
+
+By default, `drone_police` requires `police` or `sheriff` on duty. `rcmavic` is the vehicle model, so spawning it with txAdmin does not put a drone in your inventory. Unregistered item IDs can fail silently, so check the server console for missing item names.
+
+On Qbox and qb-core, `cortex-drone` registers the usable item callback automatically, but that callback does not create the inventory definition. Each item still needs to exist in your item list. Without an inventory resource, `Config.requireItem = 'auto'` lets players fly with `/drone`, `/drone police`, and `/drone fpv`.
 
 ### Convars
 

@@ -290,7 +290,9 @@ local function begin(src, kindKey, carrierNet)
     else
         local carried = carrying(src, kind)
         if carried == nil then return fail('INVENTORY') end
-        if not carried then return fail('NO_ITEM') end
+        if not carried then
+            return fail(B.missingDefinition(kind.item) and 'UNREGISTERED_ITEM' or 'NO_ITEM', { item = kind.item })
+        end
         drone = choose(src, owner, kindKey, wanted)
         if not drone then return fail('INVENTORY') end
         battery = drone.charge

@@ -6,6 +6,8 @@
   "notify.denied": "You're not cleared to fly this drone.",
   "notify.inventory": "Your inventory isn't ready yet. Try again in a moment.",
   "notify.noItem": "You need the drone in your inventory.",
+  "notify.needItem": "You need {item} in your inventory.",
+  "notify.unregisteredItem": "Item {item} isn't set up on this server.",
   "notify.batteryLow": "Battery too low to take off. Charge it above {level}% or fit a spare battery.",
   "notify.spawnFailed": "The drone didn't arrive. Try again.",
   "notify.tooFar": "Your drone is out of range. Walk closer to reconnect.",

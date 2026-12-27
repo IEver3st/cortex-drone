@@ -122,7 +122,7 @@ local function present(now, force)
         return
     end
     local tilt = math.floor(f.lightPitch + 0.5)
-    if not force and f.sentLight == f.light and f.sentTilt and math.abs(f.sentTilt - tilt) < 1 then return end
+    if not force and f.sentLight == f.light and f.sentTilt == tilt then return end
     f.nextPresent = now + 250
     f.sentLight, f.sentTilt = f.light, tilt
     TriggerServerEvent(RESOURCE .. ':presentation', { light = f.light, tilt = tilt })
@@ -3226,13 +3226,6 @@ local blocked = (function()
 
     return function(now, drone, fx, fy, fz, tx, ty, tz, pf, busyFrame)
         local guard = f.camGuard
-        if guard and not guard.losHandle and not guard.hitDist and now >= (guard.hitUntil or 0) and now < guard.nextLos and guard.rfx then
-            local dfx, dfy, dfz = fx - guard.rfx, fy - guard.rfy, fz - guard.rfz
-            local dtx, dty, dtz = tx - guard.rtx, ty - guard.rty, tz - guard.rtz
-            if dfx * dfx + dfy * dfy + dfz * dfz <= 0.0004 and dtx * dtx + dty * dty + dtz * dtz <= 0.0004 then
-                return nil, false
-            end
-        end
         if not guard then
             guard = { nextLos = 0, hitUntil = 0 }
             f.camGuard = guard
@@ -3247,7 +3240,7 @@ local blocked = (function()
             if status ~= 1 then guard.losHandle = nil end
             if status == 2 then
                 if hit == 1 or hit == true then
-                    local hx, hy, hz = coords.x - guard.lfx, coords.y - guard.lfy, coords.z - guard.lfz
+                    local hx, hy, hz = coords.x - guard.rfx, coords.y - guard.rfy, coords.z - guard.rfz
                     guard.hitDist = sqrt(hx * hx + hy * hy + hz * hz)
                     guard.hitUntil = now + 400
                     near = true
@@ -3266,12 +3259,13 @@ local blocked = (function()
                 vx, vy, vz = v.x, v.y, v.z
             end
             local speedSq = vx * vx + vy * vy + vz * vz
-            local rayMoved = not guard.rfx
-                or (fx - guard.rfx) * (fx - guard.rfx) + (fy - guard.rfy) * (fy - guard.rfy) + (fz - guard.rfz) * (fz - guard.rfz) > 0.0004
-                or (tx - guard.rtx) * (tx - guard.rtx) + (ty - guard.rty) * (ty - guard.rty) + (tz - guard.rtz) * (tz - guard.rtz) > 0.0004
-            local still = speedSq < 0.01 and not rayMoved
+            local still = false
+            if not near and speedSq < 0.01 and guard.rfx then
+                local dx, dy, dz = fx - guard.rfx, fy - guard.rfy, fz - guard.rfz
+                local ex, ey, ez = tx - guard.rtx, ty - guard.rty, tz - guard.rtz
+                still = dx * dx + dy * dy + dz * dz <= 0.0004 and ex * ex + ey * ey + ez * ez <= 0.0004
+            end
             guard.losHandle = startLos(fx, fy, fz, tx, ty, tz, CAMERA, drone, 7)
-            guard.lfx, guard.lfy, guard.lfz = fx, fy, fz
             guard.rfx, guard.rfy, guard.rfz, guard.rtx, guard.rty, guard.rtz = fx, fy, fz, tx, ty, tz
             if near then
                 guard.nextLos = now + 50
@@ -3322,6 +3316,16 @@ local camera = (function()
         if not f.camFov or abs(f.camFov - f.fov) >= 0.001 then
             f.camFov = f.fov
             setFov(f.cam, f.fov + 0.0)
+        end
+        local chaseGuard = f.camGuard
+        if f.camView == 'chase' and f.view == 'chase' and f.camRel and not f.acro and not f.lens
+            and f.chase == 1.0 and f.lastChaseCh == 1.0 and f.chasePitch and f.lastChaseGP == f.gimbal
+            and chaseGuard and not chaseGuard.hitDist and not chaseGuard.losHandle and now < chaseGuard.nextLos then
+            if f.lastChaseHdg ~= f.heading then
+                f.lastChaseHdg = f.heading
+                aimCam(f.chasePitch, f.heading)
+            end
+            return false
         end
         local centre = pos or GetEntityCoords(drone)
         local cx, cy, cz = centre.x, centre.y, centre.z
@@ -3670,22 +3674,15 @@ local function loop()
             elseif ff.range then
                 ff.range, ff.rangePoint = nil, nil
             end
-            local cvx, cvy
-            if ff.velDirty then
-                cvx, cvy = ff.vx, ff.vy
-            else
-                local v = ff.vel
-                cvx, cvy = v.x, v.y
-            end
-            if cvx ~= 0.0 or cvy ~= 0.0 then
-                local cp = ff.clearProbe
-                if cp.handle or (not (camBusy or camSt or rngSt) and now >= (cp.next or 0)) then
-                    if pf then PF.on('cxdrone:clearance') end
-                    clearance(now, drone, camBusy or camSt or rngSt)
-                    if pf then PF.off() end
-                end
+            local cp = ff.clearProbe
+            if cp.handle or (not (camBusy or camSt or rngSt) and now >= (cp.next or 0)) then
+                if pf then PF.on('cxdrone:clearance') end
+                clearance(now, drone, camBusy or camSt or rngSt)
+                if pf then PF.off() end
             elseif ff.clearance then
-                ff.clearance = nil
+                local vx = ff.velDirty and ff.vx or ff.vel.x
+                local vy = ff.velDirty and ff.vy or ff.vel.y
+                if vx == 0.0 and vy == 0.0 then ff.clearance = nil end
             end
         end
         if ff.light and ff.motors then
@@ -3699,7 +3696,7 @@ local function loop()
             drawBracket(ff.lock)
             if pf then PF.off() end
         end
-        if now >= ff.nextPresent then present(now, false) end
+        if now >= ff.nextPresent and (ff.sentLight ~= ff.light or ff.lightPitch ~= ff.sentTilt) then present(now, false) end
 
         if wantHud then
             ff.nextHud = now + 333

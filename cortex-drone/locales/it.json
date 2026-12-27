@@ -6,6 +6,8 @@
   "notify.denied": "Non sei autorizzato a pilotare questo drone.",
   "notify.inventory": "Il tuo inventario non è ancora pronto. Riprova tra poco.",
   "notify.noItem": "Ti serve il drone nel tuo inventario.",
+  "notify.needItem": "Ti serve {item} nel tuo inventario.",
+  "notify.unregisteredItem": "L'oggetto {item} non è configurato su questo server.",
   "notify.batteryLow": "Batteria troppo scarica per decollare. Caricala oltre il {level}% o montane una di ricambio.",
   "notify.spawnFailed": "Il drone non è arrivato. Riprova.",
   "notify.tooFar": "Il tuo drone è fuori portata. Avvicinati per riconnetterti.",

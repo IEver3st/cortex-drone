@@ -232,6 +232,39 @@ end
 
 local bound = {}
 
+local function itemNames()
+    local names = {}
+    for _, drone in pairs(Config.types) do names[#names + 1] = drone.item end
+    for pack in pairs(Config.battery.packs) do names[#names + 1] = pack end
+    table.sort(names)
+    return names
+end
+
+function B.missingDefinition(name)
+    if GetResourceState('ox_inventory') ~= 'started' then return false end
+    local success, item = pcall(function() return exports.ox_inventory:Items(name) end)
+    return success and not item
+end
+
+local inventoryChecked = false
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource == 'ox_inventory' then inventoryChecked = false end
+end)
+
+AddEventHandler('onServerResourceStart', function(resource)
+    if resource ~= RESOURCE and resource ~= 'ox_inventory' then return end
+    if inventoryChecked or Config.requireItem == false or GetResourceState('ox_inventory') ~= 'started' then return end
+    inventoryChecked = true
+    local missing = {}
+    for _, name in ipairs(itemNames()) do
+        if B.missingDefinition(name) then missing[#missing + 1] = name end
+    end
+    if #missing > 0 then
+        print(('^3[%s]^0 Missing ox_inventory item definitions for %s. Add them to ox_inventory/data/items.lua (see the README Items section) and restart the server.'):format(RESOURCE, table.concat(missing, ', ')))
+    end
+end)
+
 function B.registerItems(use)
     local kind = B.framework()
     if not kind then return end
@@ -239,10 +272,7 @@ function B.registerItems(use)
         or function(name) return qb.Functions.CanUseItem(name) end
     local create = kind == 'qbx' and function(name) exports.qbx_core:CreateUseableItem(name, function(src, item) use(src, name, item) end) end
         or function(name) qb.Functions.CreateUseableItem(name, function(src, item) use(src, name, item) end) end
-    local names = {}
-    for _, drone in pairs(Config.types) do names[#names + 1] = drone.item end
-    for pack in pairs(Config.battery.packs) do names[#names + 1] = pack end
-    for _, name in ipairs(names) do
+    for _, name in ipairs(itemNames()) do
         if not bound[name] then
             local success, owner = pcall(canUse, name)
             local ours = GetResourceKvpString('usable:' .. name) == '1'

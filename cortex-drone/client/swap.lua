@@ -1080,7 +1080,7 @@ AddStateBagChangeHandler('cxDroneSwap', nil, function(bagName, _, value)
     end
 end)
 
-AddEventHandler('onClientResourceStop', function(name)
+AddEventHandler('onResourceStop', function(name)
     if name ~= RESOURCE then return end
     for job in pairs(jobs) do
         job.stop = 'stopped'

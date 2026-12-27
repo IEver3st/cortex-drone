@@ -6,6 +6,8 @@
   "notify.denied": "Du bist nicht berechtigt, diese Drohne zu fliegen.",
   "notify.inventory": "Dein Inventar ist noch nicht bereit. Versuch es gleich nochmal.",
   "notify.noItem": "Du brauchst die Drohne in deinem Inventar.",
+  "notify.needItem": "Du brauchst {item} in deinem Inventar.",
+  "notify.unregisteredItem": "Das Item {item} ist auf diesem Server nicht eingerichtet.",
   "notify.batteryLow": "Akku zu schwach zum Starten. Lade ihn über {level}% auf oder steck einen Ersatzakku rein.",
   "notify.spawnFailed": "Die Drohne ist nicht angekommen. Versuch es nochmal.",
   "notify.tooFar": "Deine Drohne ist außer Reichweite. Geh näher ran, um die Verbindung wiederherzustellen.",

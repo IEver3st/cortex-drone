@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-12-26)
+
+### Fixed
+- Startup now detects missing `ox_inventory` item definitions and warns in the server console. Launch notices distinguish an item not set up on the server from one missing from your inventory. The README guide now covers setup with the exact item names (`drone`, `drone_police`, `drone_fpv`).
+- Restarting the script removes roof drones, docks, tablets and drones in flight, and gives the camera back.
+- Added `install/qb_items.lua` for QBCore's own inventory.
+
 ## 1.2.0 (2026-12-16)
 
 ### Fixed

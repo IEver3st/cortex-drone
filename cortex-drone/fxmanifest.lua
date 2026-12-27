@@ -6,7 +6,7 @@ use_experimental_fxv2_oal 'yes'
 name 'cortex-drone'
 author 'GSDMODS/CORTEX'
 description 'Deployable camera, police and FPV drones with a gimbal camera, signal, battery and return-to-home'
-version '1.2.0'
+version '1.3.0'
 
 dependencies { 'cortex-lib', 'cortex-drone-assets', '/onesync' }
 
@@ -43,4 +43,4 @@ server_scripts {
 ui_page 'web/dist/index.html'
 files { 'web/dist/index.html', 'web/dist/monitor.html', 'web/dist/assets/*', 'web/dist/barlow-condensed-OFL.txt', 'locales/*.json', 'assets/cue/*.png' }
 
-escrow_ignore { 'config.lua', 'locales/*.json', 'shared/locale.lua', 'server/bridge.lua' }
+escrow_ignore { 'config.lua', 'locales/*.json', 'shared/locale.lua', 'server/bridge.lua', 'install/*.lua' }

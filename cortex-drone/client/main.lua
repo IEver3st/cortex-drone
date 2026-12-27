@@ -49,6 +49,10 @@ local function failure(result)
     local err = result.error
     local code = err and err.code
     if code == 'RATE_LIMITED' then return end
+    if err and err.item and (code == 'NO_ITEM' or code == 'UNREGISTERED_ITEM') then
+        U.notify(code == 'NO_ITEM' and 'notify.needItem' or 'notify.unregisteredItem', 'error', { item = err.item })
+        return
+    end
     local vars = { level = math.floor(C.battery.minimumToLaunch) }
     if err and err.seconds then vars.time = formatCooldown(err.seconds) end
     U.notify(CODES[code] or 'notify.unavailable', code == 'DOWN' and 'info' or 'error', vars)
@@ -513,7 +517,7 @@ CreateThread(function()
     end
 end)
 
-AddEventHandler('onClientResourceStop', function(name)
+AddEventHandler('onResourceStop', function(name)
     if name ~= RESOURCE then return end
     DC.stopped = true
     if DC.piloting then pcall(Pilot.stop, 'stopped') end

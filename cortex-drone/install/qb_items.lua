@@ -1,0 +1,7 @@
+return {
+    ['drone'] = { name = 'drone', label = 'Camera drone', weight = 900, type = 'item', image = 'drone.png', unique = true, useable = true, shouldClose = true, description = 'Gimbal camera drone with 4x zoom and a spotlight. Use to toss it up and fly.' },
+    ['drone_police'] = { name = 'drone_police', label = 'Police drone', weight = 1100, type = 'item', image = 'drone.png', unique = true, useable = true, shouldClose = true, description = 'Night and thermal camera, 16x zoom, target tracking and a taser. Police on duty only.' },
+    ['drone_fpv'] = { name = 'drone_fpv', label = 'FPV drone', weight = 800, type = 'item', image = 'drone.png', unique = true, useable = true, shouldClose = true, description = 'Fast FPV drone with an explosive payload. Hold the payload key to arm.' },
+    ['drone_battery'] = { name = 'drone_battery', label = 'Drone battery', weight = 300, type = 'item', image = 'drone_battery.png', unique = false, useable = true, shouldClose = true, description = 'Standard flight battery, fully charged. Use to swap it into your drone.' },
+    ['drone_battery_hc'] = { name = 'drone_battery_hc', label = 'High-capacity drone battery', weight = 450, type = 'item', image = 'drone_battery_hc.png', unique = false, useable = true, shouldClose = true, description = 'Flies 75% longer than a standard battery, and takes longer to recharge when packed away. Use to swap it into your drone.' },
+}

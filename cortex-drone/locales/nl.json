@@ -6,6 +6,8 @@
   "notify.denied": "Je mag deze drone niet besturen.",
   "notify.inventory": "Je inventaris is nog niet klaar. Probeer het zo nog eens.",
   "notify.noItem": "Je hebt de drone nodig in je inventaris.",
+  "notify.needItem": "Je hebt {item} nodig in je inventaris.",
+  "notify.unregisteredItem": "Het item {item} is niet ingesteld op deze server.",
   "notify.batteryLow": "Accu te leeg om op te stijgen. Laad hem op tot boven {level}% of zet een reserveaccu erin.",
   "notify.spawnFailed": "De drone is niet aangekomen. Probeer het opnieuw.",
   "notify.tooFar": "Je drone is buiten bereik. Loop dichterbij om opnieuw te verbinden.",

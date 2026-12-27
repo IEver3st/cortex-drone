@@ -682,7 +682,7 @@ if hasCarriers then
     end)
 end
 
-AddEventHandler('onClientResourceStop', function(name)
+AddEventHandler('onResourceStop', function(name)
     if name ~= RESOURCE then return end
     for veh in pairs(roofProps) do deleteRoofProp(veh) end
     DroneDock.clear()
